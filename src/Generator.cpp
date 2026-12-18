@@ -227,19 +227,13 @@ json all_skin(const json &_skins, const json &defs) {
 }
 
 json prefab_skin_build(json skins, json &defs) {
-    std::map<string, bool> builds;
-    for (auto &it: skins.items()) {
-        auto &vs = it.value().get_ref<json::array_t &>();
-        for (auto &s: vs) {
-            if (defs.contains(s)) {
-                auto &v = defs[s].get_ref<json::array_t &>();
-                for (auto &s2: v) {
-                    builds[s2] = true;
-                }
-            }
-        }
-    }
-    return builds;
+    // AddRestrictedBuildFromLua( "build_name", "skin_id", false )
+    // 第一个参数是 build 名，第二个参数才是皮肤 id；有些皮肤两者不同
+    // （如 brush_advent 的 build 是 beefalobrush_advent）。
+    // defs 已经过 distinctSkinsdefsdata 去重，直接取它的值即可：
+    // 原实现只认“皮肤 id 恰好是 defs 的 key”，会漏掉这种 build 名不同的皮肤
+    (void) skins;
+    return flat_defs(defs);
 }
 
 void process_prefab(const string &prefix, json &skin_prefabs, json &builds, std::unordered_set<string> &filter) {
